@@ -8,6 +8,10 @@ import { defineConfig } from 'oxlint';
  */
 export default defineConfig({
   extends: [vite, next],
+  // `extends` drops `env`, so restore browser + Node globals here. Without them
+  // `no-undef` flags `require`/`module` in tailwind.config.js and `console` in
+  // scripts/ (see @gv-tech/oxc-config base.js + compose.js notes on extends).
+  env: { browser: true, node: true },
   rules: {
     // Automatic JSX runtime (tsconfig `jsx: react-jsx`, React 19) — no React import needed.
     'react/react-in-jsx-scope': 'off',
