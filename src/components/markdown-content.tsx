@@ -1,5 +1,6 @@
 'use client';
 
+import { sanitize } from 'isomorphic-dompurify';
 import { marked } from 'marked';
 import { useMemo } from 'react';
 
@@ -37,9 +38,27 @@ type MarkdownContentProps = {
   headingIds?: boolean;
 };
 
+/**
+ * Strip HTML tags from a string, applied repeatedly until stable.
+ *
+ * A single `replace(/<[^>]+>/g, '')` pass can leave nested tags behind
+ * (e.g. `<<script>>` → `<script>`), which CodeQL flags as incomplete
+ * multi-character sanitization. Looping until no more matches guards
+ * against that.
+ */
+function stripHtmlTags(html: string): string {
+  let previous = html;
+  let current = previous.replace(/<[^>]+>/g, '');
+  while (current !== previous) {
+    previous = current;
+    current = previous.replace(/<[^>]+>/g, '');
+  }
+  return current.trim();
+}
+
 function addHeadingIds(html: string): string {
   return html.replace(/<h([1-6])>(.*?)<\/h\1>/gi, (_match, level: string, inner: string) => {
-    const text = inner.replace(/<[^>]+>/g, '').trim();
+    const text = stripHtmlTags(inner);
     const id = text
       .toLowerCase()
       .replace(/[^\w\s-]/g, '')
@@ -55,7 +74,10 @@ export function MarkdownContent({ content, className, headingIds = false }: Mark
     }
     try {
       const parsed = marked.parse(stripMarkdownFrontmatter(content)) as string;
-      return headingIds ? addHeadingIds(parsed) : parsed;
+      const withIds = headingIds ? addHeadingIds(parsed) : parsed;
+      // Sanitize the rendered HTML so user-authored markdown cannot inject
+      // executable scripts via dangerouslySetInnerHTML (CodeQL js/xss).
+      return sanitize(withIds);
     } catch (error) {
       console.error('Markdown parse failed', error);
       return `<p>${content}</p>`;
