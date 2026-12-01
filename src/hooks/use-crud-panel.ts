@@ -189,20 +189,31 @@ export function useCrudPanel<T extends CrudRecord, F extends string>(
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    let next = items.filter((item) => filterMatches(item, filter));
 
-    if (query) {
-      next = next.filter((item) => {
-        const haystack = Object.values(item)
-          .filter((value) => value !== null && value !== undefined)
-          .map((value) => (typeof value === 'string' ? value : String(value)))
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(query);
-      });
-    }
+    // Single-pass filter: bail out early when no filter or search is active,
+    // otherwise combine category and search into one filter pass instead of
+    // two chained .filter() calls (see PR #260 intent).
+    const filteredItems =
+      !query && filter === config.allFilterValue
+        ? [...items]
+        : items.filter((item) => {
+            if (filter !== config.allFilterValue && !filterMatches(item, filter)) {
+              return false;
+            }
+            if (query) {
+              const haystack = Object.values(item)
+                .filter((value) => value !== null && value !== undefined)
+                .map((value) => (typeof value === 'string' ? value : String(value)))
+                .join(' ')
+                .toLowerCase();
+              if (!haystack.includes(query)) {
+                return false;
+              }
+            }
+            return true;
+          });
 
-    return next.toSorted((a, b) => {
+    return filteredItems.toSorted((a, b) => {
       if (Boolean(a.pinned) !== Boolean(b.pinned)) {
         return a.pinned ? -1 : 1;
       }
@@ -219,7 +230,7 @@ export function useCrudPanel<T extends CrudRecord, F extends string>(
       const bDate = sortBy === 'created' ? b.created_at : b.updated_at || b.created_at;
       return new Date(bDate || 0).getTime() - new Date(aDate || 0).getTime();
     });
-  }, [items, search, filter, sortBy, filterMatches, sortText]);
+  }, [items, search, filter, sortBy, filterMatches, sortText, config.allFilterValue]);
 
   /* ----------------------------------------- selection follows the list --- */
 
