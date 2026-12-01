@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true, // Required for static export
   },
+  experimental: {
+    agentUpgrade: 'security',
+  },
   transpilePackages: ['@gv-tech/ui-web', '@gv-tech/ui-core', '@gv-tech/design-tokens'],
   turbopack: {
     resolveAlias: {
