@@ -22,7 +22,7 @@
     "@gv-tech/design-tokens": "^2.31.1",
     "@gv-tech/ui-core": "^2.31.1",
     "@gv-tech/ui-web": "^2.31.1",
-    "@hookform/resolvers": "^6.0.2",
+    "@hookform/resolvers": "^7.0.10",
     "@openpanel/nextjs": "^1.5.4",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/typography": "^0.5.20",
