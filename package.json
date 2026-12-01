@@ -19,9 +19,9 @@
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",
-    "@gv-tech/design-tokens": "^2.29.0",
-    "@gv-tech/ui-core": "^2.29.0",
-    "@gv-tech/ui-web": "^2.29.0",
+    "@gv-tech/design-tokens": "^2.30.1",
+    "@gv-tech/ui-core": "^2.30.1",
+    "@gv-tech/ui-web": "^2.30.1",
     "@hookform/resolvers": "^6.0.2",
     "@openpanel/nextjs": "^1.5.2",
     "@supabase/supabase-js": "^2.118.0",
@@ -48,7 +48,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@gv-tech/oxc-config": "^1.3.0",
+    "@gv-tech/oxc-config": "^1.6.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
