@@ -39,21 +39,15 @@ type MarkdownContentProps = {
 };
 
 /**
- * Strip HTML tags from a string, applied repeatedly until stable.
+ * Extract visible text from HTML using DOM parsing instead of regex.
  *
- * A single `replace(/<[^>]+>/g, '')` pass can leave nested tags behind
- * (e.g. `<<script>>` → `<script>`), which CodeQL flags as incomplete
- * multi-character sanitization. Looping until no more matches guards
- * against that.
+ * Regex-based tag stripping is flagged by CodeQL as incomplete
+ * multi-character sanitization. DOMParser safely extracts textContent
+ * without executing scripts or leaving nested tags behind.
  */
 function stripHtmlTags(html: string): string {
-  let previous = html;
-  let current = previous.replace(/<[^>]+>/g, '');
-  while (current !== previous) {
-    previous = current;
-    current = previous.replace(/<[^>]+>/g, '');
-  }
-  return current.trim();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.body.textContent?.trim() ?? '';
 }
 
 function addHeadingIds(html: string): string {
