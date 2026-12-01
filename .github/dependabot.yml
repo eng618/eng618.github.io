@@ -1,18 +1,71 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+# Dependabot configuration for batching dependency updates.
+#
+# Without `groups`, Dependabot opens a separate PR for every dependency, which
+# is noisy (see the many dependabot/bun/* branches). With `groups`, matching
+# dependencies are bundled into a single PR per schedule run.
+#
+# Dependencies that don't match any group still receive individual PRs, so
+# security-sensitive or loosely coupled packages (e.g. `next`) can be kept
+# separate.
 version: 2
 updates:
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      # The @gv-tech/* packages are published and versioned together, so keep
+      # them in one PR to avoid drift between design-tokens, ui-core, ui-web,
+      # and oxc-config.
+      gv-tech-monorepo:
+        patterns:
+          - "@gv-tech/*"
+
+      # Next.js is security- and breaking-change sensitive, so give it its own
+      # PR rather than lumping it into a broader toolchain group.
+      next:
+        patterns:
+          - "next"
+
+      # Testing and lint tooling tend to move together and are low-risk to
+      # batch.
+      testing-and-lint:
+        patterns:
+          - "vitest"
+          - "jsdom"
+          - "@testing-library/*"
+          - "oxlint"
+          - "oxfmt"
+
+      # Build/dev toolchain.
+      build-toolchain:
+        patterns:
+          - "typescript"
+          - "tsx"
+          - "vite"
+          - "tailwindcss"
+          - "postcss"
+          - "husky"
+          - "lint-staged"
+
+      # Node.js type definitions.
+      node-types:
+        patterns:
+          - "@types/node"
     reviewers:
       - "eng618"
+    labels:
+      - "dependencies"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
+    groups:
+      all:
+        patterns:
+          - "*"
     reviewers:
       - "eng618"
+    labels:
+      - "dependencies"
