@@ -15,7 +15,7 @@ interface Course {
 
 function CoursesTimeline() {
   // Sort courses by completion date (newest first)
-  const sortedCourses = [...coursesData].sort((a, b) => {
+  const sortedCourses = coursesData.toSorted((a, b) => {
     const dateA = new Date(a.completed + '-01');
     const dateB = new Date(b.completed + '-01');
     return dateB.getTime() - dateA.getTime();
@@ -31,7 +31,7 @@ function CoursesTimeline() {
     return acc;
   }, {});
 
-  const years = Object.keys(coursesByYear).sort((a, b) => parseInt(b) - parseInt(a));
+  const years = Object.keys(coursesByYear).toSorted((a, b) => parseInt(b) - parseInt(a));
 
   return (
     <div className="space-y-8">

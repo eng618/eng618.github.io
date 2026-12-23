@@ -15,6 +15,10 @@ export type AdminAuthState = {
   logout: () => Promise<void>;
 };
 
+async function logout() {
+  await supabase.auth.signOut();
+}
+
 export function useAdminAuth(): AdminAuthState {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,10 +90,6 @@ export function useAdminAuth(): AdminAuthState {
       attempted_email_domain: domain,
     });
     return { ok: true, message: 'Magic link sent! Check your email inbox.' };
-  };
-
-  const logout = async () => {
-    await supabase.auth.signOut();
   };
 
   return {

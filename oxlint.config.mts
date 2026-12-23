@@ -15,8 +15,18 @@ export default defineConfig({
   rules: {
     // Automatic JSX runtime (tsconfig `jsx: react-jsx`, React 19) — no React import needed.
     'react/react-in-jsx-scope': 'off',
+    // Load global styles and register Vitest matchers for their side effects.
+    'import/no-unassigned-import': ['warn', { allow: ['./globals.css', '@testing-library/jest-dom/vitest'] }],
   },
   overrides: [
+    {
+      files: ['src/lib/game/sound.ts'],
+      rules: { 'eslint/no-console': ['warn', { allow: ['warn'] }] },
+    },
+    {
+      files: ['src/components/copy-button.tsx'],
+      rules: { 'eslint/no-console': ['warn', { allow: ['error'] }] },
+    },
     {
       // CLI scripts intentionally log and use loose types. The shared preset means to
       // ignore these entirely, but its ignorePatterns don't apply through the TS-config

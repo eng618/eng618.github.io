@@ -13,7 +13,7 @@ import {
 import { Calendar, Edit2, Folder, Lock, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MarkdownContent } from '@/components/markdown-content';
@@ -34,7 +34,7 @@ function PrivateNotesContent() {
   const searchParams = useSearchParams();
   const activeId = searchParams?.get('id') || null;
 
-  const fetchNotes = async () => {
+  const fetchNotes = useCallback(async () => {
     setLoading(true);
     setFetchError(null);
     const { data, error } = await supabase.from('private_notes').select('*').order('created_at', { ascending: false });
@@ -46,7 +46,7 @@ function PrivateNotesContent() {
       setNotes((data as PrivateNote[]) || []);
     }
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     if (authLoading) {
@@ -63,7 +63,7 @@ function PrivateNotesContent() {
       // oxlint-disable-next-line react/set-state-in-effect
       setLoading(false);
     }
-  }, [session, isAdmin, authLoading]);
+  }, [fetchNotes, session, isAdmin, authLoading]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -72,7 +72,7 @@ function PrivateNotesContent() {
         set.add(n.category.trim());
       }
     });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
+    return Array.from(set).toSorted((a, b) => a.localeCompare(b));
   }, [notes]);
 
   const filteredNotes = useMemo(() => {

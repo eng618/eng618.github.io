@@ -4,7 +4,7 @@ import { Button, ThemeToggle } from '@gv-tech/ui-web';
 import { AlertTriangle, ArrowLeft, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { MarkdownContent } from '@/components/markdown-content';
 import { trackEvent } from '@/lib/analytics';
@@ -31,7 +31,7 @@ function CoverLetterLoader() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCoverLetter = async (targetSlug: string | null) => {
+  const fetchCoverLetter = useCallback(async (targetSlug: string | null) => {
     if (!targetSlug) {
       setError('No cover letter slug was specified in the URL.');
       setLoading(false);
@@ -62,14 +62,14 @@ function CoverLetterLoader() {
       });
     }
     setLoading(false);
-  };
+  }, []);
 
   useEffect(() => {
     // Fetch-on-mount: `loading` already starts true, so this resolves pending state
     // instead of cascading.
     // oxlint-disable-next-line react/set-state-in-effect
     fetchCoverLetter(slug);
-  }, [slug]);
+  }, [fetchCoverLetter, slug]);
 
   if (loading) {
     return (

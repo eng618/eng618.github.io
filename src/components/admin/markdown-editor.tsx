@@ -42,7 +42,9 @@ export function MarkdownEditor({
   useEffect(() => {
     const timer = setTimeout(adjustHeight, 0);
     return () => clearTimeout(timer);
-  }, [value, mode, adjustHeight]);
+    // External value changes affect scrollHeight even when the callback stays the same.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [value, adjustHeight]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Tab') {

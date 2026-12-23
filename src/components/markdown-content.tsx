@@ -72,11 +72,14 @@ export function MarkdownContent({ content, className, headingIds = false }: Mark
       // Sanitize the rendered HTML so user-authored markdown cannot inject
       // executable scripts via dangerouslySetInnerHTML (CodeQL js/xss).
       return sanitize(withIds);
-    } catch (error) {
-      console.error('Markdown parse failed', error);
-      return `<p>${content}</p>`;
+    } catch {
+      return null;
     }
   }, [content, headingIds]);
+
+  if (html === null) {
+    return <p className={className}>{content}</p>;
+  }
 
   if (!html) {
     return <p className="text-muted-foreground text-sm italic">Nothing to preview yet.</p>;

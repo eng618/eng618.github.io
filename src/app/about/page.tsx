@@ -240,6 +240,9 @@ export default function AboutPage() {
                   height="100%"
                   src="https://www.youtube-nocookie.com/embed/5FohgYaD9OU"
                   title="YouTube video player"
+                  // The player runs on a fixed external origin and needs scripts and its own origin.
+                  // oxlint-disable-next-line react/iframe-missing-sandbox
+                  sandbox="allow-scripts allow-same-origin allow-presentation"
                   className="border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
