@@ -19,9 +19,9 @@
   },
   "dependencies": {
     "@formspree/react": "^3.0.0",
-    "@gv-tech/design-tokens": "^2.31.1",
-    "@gv-tech/ui-core": "^2.31.1",
-    "@gv-tech/ui-web": "^2.31.1",
+    "@gv-tech/design-tokens": "^2.32.0",
+    "@gv-tech/ui-core": "^2.32.0",
+    "@gv-tech/ui-web": "^2.32.0",
     "@hookform/resolvers": "^7.0.16",
     "@openpanel/nextjs": "^1.6.0",
     "@supabase/supabase-js": "^2.121.0",
